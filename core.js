@@ -369,6 +369,29 @@
     return Boolean(src && (src.tc || src.tgBuiltIn || String(src.u || "").includes("//t.me/s/")));
   }
 
+  function getTelegramHandleFromSource(src) {
+    if (!src || typeof src.u !== "string") return null;
+    if (!isTelegramSource(src)) return null;
+    const m = src.u.match(/https?:\/\/t\.me\/(?:s\/)?([A-Za-z][A-Za-z0-9_]{3,})(?:[/?#]|$)/);
+    return m ? m[1] : null;
+  }
+
+  function buildTelegramLinks(handle, query) {
+    const cleanHandle = String(handle || "").replace(/^@/, "").trim();
+    const encodedHandle = encodeURIComponent(cleanHandle);
+    const q = String(query || "").trim();
+    const encodedQ = encodeURIComponent(q);
+    return {
+      web: q
+        ? "https://t.me/s/" + encodedHandle + "?q=" + encodedQ
+        : "https://t.me/s/" + encodedHandle,
+      app: "tg://resolve?domain=" + encodedHandle,
+      google: q
+        ? "https://www.google.com/search?q=site%3At.me%2F" + encodedHandle + "+" + encodedQ
+        : "https://www.google.com/search?q=site%3At.me%2F" + encodedHandle,
+    };
+  }
+
   return {
     GROUP_ORDER,
     DEFAULT_SOURCES,
@@ -394,5 +417,7 @@
     groupSources,
     reindexAfterDelete,
     isTelegramSource,
+    getTelegramHandleFromSource,
+    buildTelegramLinks,
   };
 });

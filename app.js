@@ -220,10 +220,15 @@
       const grid = mk("div", "group-grid");
       group.items.forEach((s) => {
         const isTg = Core.isTelegramSource(s);
-        const w = mk("div", "src" + (q ? "" : " off") + (seen[s.id] ? " seen" : ""));
+        const tgHandle = isTg ? Core.getTelegramHandleFromSource(s) : null;
+        const w = mk(
+          "div",
+          "src" + (q ? "" : " off") + (seen[s.id] ? " seen" : "") + (tgHandle ? " src-tg" : "")
+        );
         w.dataset.id = s.id;
         if (isTg) w.dataset.tg = "1";
 
+        const mainRow = mk("div", "src-main");
         const a = mk("a", "src-link");
         a.target = "_blank";
         a.rel = "noopener noreferrer";
@@ -237,13 +242,14 @@
         const labelMeta = isTg && hasExtras ? "بالعنوان فقط" : s.d;
         const meta = mk("span", "src-meta", labelMeta + (seen[s.id] ? " ✓" : " ↗"));
         a.append(title, meta);
-        a.onclick = () => {
+        const markSeen = () => {
           if (!q) return;
           seen[s.id] = 1;
           w.classList.add("seen");
           meta.textContent = labelMeta + " ✓";
           updateProgress(visible);
         };
+        a.onclick = markSeen;
 
         const tg = tagOf(s.id);
         const tagBtn = mk("button", "tag t" + tg, Core.TAGS[tg]);
@@ -268,7 +274,39 @@
           draw();
         };
 
-        w.append(a, tagBtn, starBtn);
+        mainRow.append(a, tagBtn, starBtn);
+        w.appendChild(mainRow);
+
+        if (tgHandle) {
+          const tgLinks = Core.buildTelegramLinks(tgHandle, cur);
+          const bar = mk("div", "src-tg-bar");
+
+          const handleEl = mk("span", "tg-handle", "@" + tgHandle);
+          handleEl.dir = "ltr";
+
+          const actions = mk("div", "tg-actions");
+
+          const appLink = mk("a", "tg-pill", "فتح بالتطبيق ↗");
+          appLink.href = tgLinks.app;
+          appLink.title = "فتح القناة مباشرة في تطبيق تيليجرام";
+
+          const gLink = mk("a", "tg-pill", "بحث عبر قوقل ↗");
+          gLink.target = "_blank";
+          gLink.rel = "noopener noreferrer";
+          gLink.href = q ? tgLinks.google : "#";
+          gLink.title = "بحث احتياطي في Google داخل القناة عند تعذر معاينة الويب";
+          if (!q) {
+            gLink.setAttribute("aria-disabled", "true");
+            gLink.tabIndex = -1;
+          } else {
+            gLink.onclick = markSeen;
+          }
+
+          actions.append(appLink, gLink);
+          bar.append(handleEl, actions);
+          w.appendChild(bar);
+        }
+
         grid.appendChild(w);
       });
       box.appendChild(grid);
