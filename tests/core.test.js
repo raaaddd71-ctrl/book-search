@@ -98,3 +98,30 @@ test("reindexAfterDelete shifts subsequent indices without touching other prefix
   const updatedTag = Core.reindexAfterDelete({ c0: 1, c2: 3, t0: 2 }, "c", 0);
   assert.deepEqual(updatedTag, { c1: 3, t0: 2 });
 });
+
+test("extracts public Telegram handle and builds web, app, and Google fallback links", () => {
+  assert.equal(
+    Core.getTelegramHandleFromSource({ id: "tth", tgBuiltIn: true, u: "https://t.me/s/torathelhanabila?q={q}" }),
+    "torathelhanabila"
+  );
+  assert.equal(
+    Core.getTelegramHandleFromSource({ id: "t0", tc: true, u: "https://t.me/s/Al_eilm?q={q}" }),
+    "Al_eilm"
+  );
+  assert.equal(
+    Core.getTelegramHandleFromSource({ id: "tg", u: "https://www.google.com/search?q=site:t.me+{q}" }),
+    null
+  );
+  assert.equal(
+    Core.getTelegramHandleFromSource({ id: "sha", u: "https://www.google.com/search?q=site:shamela.ws+{q}" }),
+    null
+  );
+
+  const links = Core.buildTelegramLinks("@Al_eilm", "زاد المعاد");
+  assert.equal(links.app, "tg://resolve?domain=Al_eilm");
+  assert.equal(links.web, "https://t.me/s/Al_eilm?q=" + encodeURIComponent("زاد المعاد"));
+  assert.equal(
+    links.google,
+    "https://www.google.com/search?q=site%3At.me%2FAl_eilm+" + encodeURIComponent("زاد المعاد")
+  );
+});
