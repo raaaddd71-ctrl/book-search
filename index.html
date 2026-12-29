@@ -3,340 +3,202 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>باحث الكتب</title>
-<meta name="claude:search" content="باحث كتب عربي يجهّز روابط البحث عن عنوان أو مؤلف أو ISBN في مكتبات عربية وعالمية وقنوات تيليجرام. يثبّت المصادر المفضلة في الأعلى، ويحفظ قائمة قراءة وسجل بحث، ويقبل مصادر يضيفها المستخدم.">
-<style>
-:root{--bg:#f6f4ef;--card:#fff;--tx:#1d1d1b;--mut:#6b6a64;--ac:#0f6e56;--acx:#fff;--bd:#dedbd2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161715;--card:#222320;--tx:#ecebe5;--mut:#a5a39a;--ac:#3fb98f;--acx:#07241a;--bd:#3a3b36}}
-:root[data-theme="dark"]{--bg:#161715;--card:#222320;--tx:#ecebe5;--mut:#a5a39a;--ac:#3fb98f;--acx:#07241a;--bd:#3a3b36}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
-main{max-width:640px;margin:0 auto;padding:16px}
-h1{font-size:22px;margin:4px 0 12px}
-.row{display:flex;gap:8px}
-input,textarea,button{font:inherit;color:inherit}
-input[type=search],input[type=text],textarea{width:100%;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--card)}
-button{border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:10px 14px;cursor:pointer}
-button.p{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-.chip{padding:4px 10px;border-radius:99px;font-size:14px;border:1px solid var(--bd);background:var(--card)}
-.chip.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
-h2{font-size:14px;color:var(--mut);margin:18px 0 6px;font-weight:600}
-.src{display:flex;align-items:stretch;margin-bottom:6px;background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
-.src a{flex:1;display:flex;justify-content:space-between;gap:8px;padding:12px 14px;color:inherit;text-decoration:none}
-.src a small{color:var(--mut)}
-.src.off a{opacity:.45;pointer-events:none}
-.src.seen{border-color:var(--ac)}
-.tag{border:0;border-inline-start:1px solid var(--bd);border-radius:0;font-size:12px;min-width:84px;padding:0 8px}
-.star{border:0;border-inline-start:1px solid var(--bd);border-radius:0;min-width:44px;padding:0;font-size:18px;color:var(--mut)}.star.on{color:#c97d00}
-.t0{color:var(--mut)}.t1{color:var(--ac)}.t2{color:#c97d00}.t3{color:#d6453d}
-.li{padding:10px;margin-bottom:6px;background:var(--card);border:1px solid var(--bd);border-radius:12px}
-.li input{margin:4px 0;padding:8px;font-size:14px}
-.li .row{flex-wrap:wrap;margin-top:4px}
-.li button{padding:6px 10px;font-size:14px}
-.tabs{display:flex;gap:6px;margin:10px 0 0;flex-wrap:wrap}
-.hint{color:var(--mut);font-size:13px}
-#set{display:none;margin-top:14px;padding:12px;background:var(--card);border:1px solid var(--bd);border-radius:12px}
-#set label{display:block;padding:3px 0}
-#ai{display:none}
-.msg{font-size:14px;color:var(--mut);margin:6px 0}
-</style>
+<title>باحث الكتب — ابحث في المكتبات العربية والعالمية وقنوات تيليجرام</title>
+<meta name="description" content="باحث كتب عربي سريع يجهّز روابط البحث عن عنوان أو مؤلف أو محقق أو ناشر أو رقم ISBN في المكتبات العربية والعالمية وقنوات تيليجرام، مع معاينة أغلفة وبيانات الكتب وقائمة قراءة محلية.">
+<meta name="theme-color" content="#0f6b53">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-<main>
-<h1>📚 باحث الكتب</h1>
-<form id="f" class="row" onsubmit="return false">
-  <input id="q" type="search" placeholder="عنوان الكتاب أو المؤلف أو ISBN" enterkeyhint="search" autocomplete="off">
-  <button type="button" id="mic" style="display:none" title="بحث صوتي">🎤</button><button class="p" id="go" type="submit">بحث</button>
-</form>
-<details id="adv" style="margin-top:8px"><summary>بحث متقدم (المؤلف، المحقق، الناشر)</summary>
-  <input type="text" id="au" placeholder="المؤلف" style="margin-top:6px">
-  <input type="text" id="ed" placeholder="المحقق" style="margin-top:6px">
-  <input type="text" id="pb" placeholder="دار النشر أو الطبعة" style="margin-top:6px">
-</details>
-<div class="tabs" id="modes"></div>
-<div class="tabs" id="flt"></div>
-<div class="msg" id="info"></div>
-<div class="chips" id="vars"></div>
-<div class="row" style="margin-top:4px;flex-wrap:wrap">
-  <button id="ai">✨ اقتراح ذكي (يُرسل نصك إلى Claude)</button>
-  <button id="chn" class="p">✈ فتح القنوات فقط</button>
-  <button id="all">▶ فتح المصدر التالي</button>
-  <button id="add">＋ للقائمة</button>
-  <button id="gear">⚙️</button>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          <path d="M8 7h8"/>
+          <path d="M8 11h5"/>
+        </svg>
+      </div>
+      <div>
+        <h1>باحث الكتب</h1>
+        <p class="subtitle">روابط بحث موحّدة عبر المكتبات العربية والعالمية وقنوات تيليجرام</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" id="themeBtn" class="icon-btn" title="تبديل المظهر" aria-label="تبديل المظهر">
+        <span id="themeIcon" aria-hidden="true">◐</span>
+      </button>
+      <button type="button" id="gearBtn" class="icon-btn" title="الإعدادات والمصادر" aria-label="الإعدادات والمصادر">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="search-card" aria-label="البحث عن كتاب">
+      <form id="searchForm" class="search-form">
+        <div class="search-input-wrap">
+          <input id="q" type="search" dir="auto" placeholder="عنوان الكتاب أو المؤلف أو رقم ISBN…" enterkeyhint="search" autocomplete="off" aria-label="نص البحث">
+          <button type="button" id="clearQBtn" class="inline-btn hidden" title="مسح النص" aria-label="مسح النص">×</button>
+          <button type="button" id="micBtn" class="inline-btn hidden" title="بحث صوتي" aria-label="بحث صوتي">🎤</button>
+        </div>
+        <button class="btn btn-primary" id="goBtn" type="submit">بحث</button>
+      </form>
+
+      <details id="adv" class="adv-panel">
+        <summary>بحث متقدم (المؤلف، المحقق، دار النشر أو الطبعة)</summary>
+        <div class="adv-grid">
+          <label>
+            <span>المؤلف</span>
+            <input type="text" id="au" dir="auto" placeholder="مثال: ابن خلدون">
+          </label>
+          <label>
+            <span>المحقق</span>
+            <input type="text" id="ed" dir="auto" placeholder="مثال: شعيب الأرنؤوط">
+          </label>
+          <label>
+            <span>دار النشر أو الطبعة</span>
+            <input type="text" id="pb" dir="auto" placeholder="مثال: مؤسسة الرسالة">
+          </label>
+        </div>
+      </details>
+
+      <div class="control-row">
+        <div class="chip-row" id="modes" role="group" aria-label="صيغة البحث"></div>
+      </div>
+
+      <div class="action-bar" role="toolbar" aria-label="إجراءات البحث">
+        <button type="button" id="chnBtn" class="btn btn-accent-soft">✈ فتح القناة التالية</button>
+        <button type="button" id="nextBtn" class="btn">▶ فتح المصدر التالي</button>
+        <button type="button" id="metaBtn" class="btn">📖 معاينة بيانات الكتاب</button>
+        <button type="button" id="addBtn" class="btn">＋ لقائمتي</button>
+        <button type="button" id="copyBtn" class="btn">🔗 نسخ رابط البحث</button>
+        <button type="button" id="aiBtn" class="btn hidden">✨ اقتراح ذكي</button>
+      </div>
+
+      <div id="infoBar" class="info-bar hidden" aria-live="polite">
+        <span id="infoText"></span>
+        <div id="progressWrap" class="progress-wrap hidden">
+          <span id="progressText" class="badge"></span>
+          <button type="button" id="resetSeenBtn" class="link-btn">إعادة العلامات</button>
+        </div>
+      </div>
+
+      <div class="chip-row variants" id="vars" aria-label="اقتراحات صياغة بديلة"></div>
+    </section>
+
+    <section id="metaSection" class="meta-section hidden" aria-label="معاينة سريعة للكتاب">
+      <div class="section-head">
+        <h2>بيانات وأغلفة مقترحة</h2>
+        <button type="button" id="closeMetaBtn" class="link-btn">إغلاق</button>
+      </div>
+      <div id="metaStatus" class="hint"></div>
+      <div id="metaGrid" class="meta-grid"></div>
+    </section>
+
+    <section class="sources-section" aria-label="مصادر البحث">
+      <div class="filter-bar">
+        <div class="chip-row" id="flt" role="group" aria-label="تصنيف المصادر"></div>
+        <input id="srcSearch" type="search" class="src-filter-input" dir="auto" placeholder="تصفية اسم المصدر…" aria-label="تصفية أسماء المصادر">
+      </div>
+      <div id="res"></div>
+    </section>
+
+    <section class="list-section" aria-label="قائمة القراءة">
+      <div class="section-head">
+        <h2>قائمتي</h2>
+        <div class="section-head-actions">
+          <input id="listSearch" type="search" class="src-filter-input hidden" dir="auto" placeholder="بحث في القائمة…" aria-label="بحث في قائمة القراءة">
+          <button type="button" id="exportListBtn" class="link-btn">تصدير نصي</button>
+        </div>
+      </div>
+      <div class="chip-row" id="ltabs" role="tablist" aria-label="حالة القراءة"></div>
+      <div id="list" class="reading-list"></div>
+    </section>
+
+    <section id="histSection" class="hist-section hidden" aria-label="آخر عمليات البحث">
+      <div class="section-head">
+        <h2>آخر عمليات البحث</h2>
+        <button type="button" id="clearHistBtn" class="link-btn">مسح السجل</button>
+      </div>
+      <div class="chip-row" id="hist"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>جميع بياناتك محفوظة محلياً داخل متصفحك</span>
+    <span class="sep">•</span>
+    <a href="https://github.com/raaaddd71-ctrl/book-search" target="_blank" rel="noopener noreferrer">المصدر على GitHub</a>
+  </footer>
 </div>
-<div class="msg" id="aimsg"></div>
-<div id="set">
-  <b>المصادر المفعّلة</b>
-  <div id="tg"></div>
-  <hr style="border:0;border-top:1px solid var(--bd);margin:12px 0">
-  <b>إضافة مصدر خاص</b>
-  <p class="hint">ضع رابط البحث واكتب {q} مكان كلمة البحث. مثال: https://example.com/search?q={q}</p>
-  <input type="text" id="cn" placeholder="اسم المصدر" style="margin-bottom:6px">
-  <input type="text" id="cu" placeholder="https://.../search?q={q}" dir="ltr" style="margin-bottom:6px">
-  <button id="ca">إضافة</button>
-  <hr style="border:0;border-top:1px solid var(--bd);margin:12px 0">
-  <b>قنوات تيليجرام للكتب</b>
-  <p class="hint">أضف القنوات العامة. يبحث البرنامج داخل القناة نفسها. اكتب معرّفها مثل @name أو رابطها t.me/name.</p>
-  <input type="text" id="tn" placeholder="اسم القناة" style="margin-bottom:6px">
-  <input type="text" id="tu" placeholder="@name أو t.me/name" dir="ltr" style="margin-bottom:6px">
-  <button id="ta">إضافة قناة</button>
-  <hr style="border:0;border-top:1px solid var(--bd);margin:12px 0">
-  <b>نسخ احتياطي</b>
-  <textarea id="bk" rows="3" dir="ltr"></textarea>
-  <div class="row" style="margin-top:6px"><button id="ex">تصدير</button><button id="im">استيراد</button><button id="rs">إعادة ضبط</button></div>
+
+<dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
+  <div class="dialog-head">
+    <h2 id="settingsTitle">الإعدادات والمصادر</h2>
+    <button type="button" id="closeSettingsBtn" class="icon-btn" aria-label="إغلاق الإعدادات">×</button>
+  </div>
+  <div class="dialog-body">
+    <section class="dialog-block">
+      <div class="dialog-block-head">
+        <h3>المصادر المفعّلة</h3>
+        <input id="setFilter" type="search" class="src-filter-input" dir="auto" placeholder="ابحث عن مصدر…" aria-label="بحث في المصادر">
+      </div>
+      <div id="tg" class="source-toggles"></div>
+    </section>
+
+    <section class="dialog-block">
+      <h3>إضافة مصدر خاص</h3>
+      <p class="hint">ضع رابط البحث واكتب <code>{q}</code> مكان كلمة البحث. مثال: <code>https://example.com/search?q={q}</code></p>
+      <div class="stack-form">
+        <input type="text" id="cn" dir="auto" placeholder="اسم المصدر">
+        <input type="text" id="cu" dir="ltr" placeholder="https://.../search?q={q}">
+        <button type="button" id="ca" class="btn btn-primary">إضافة المصدر</button>
+      </div>
+    </section>
+
+    <section class="dialog-block">
+      <h3>قنوات تيليجرام للكتب</h3>
+      <p class="hint">أضف القنوات العامة ليُبحث داخلها مباشرة. اكتب معرّف القناة مثل <code>@name</code> أو رابطها <code>t.me/name</code>.</p>
+      <div class="stack-form">
+        <input type="text" id="tn" dir="auto" placeholder="اسم القناة">
+        <input type="text" id="tu" dir="ltr" placeholder="@name أو t.me/name">
+        <button type="button" id="ta" class="btn btn-primary">إضافة قناة</button>
+      </div>
+    </section>
+
+    <section class="dialog-block">
+      <h3>النسخ الاحتياطي</h3>
+      <p class="hint">صدّر إعداداتك ومصادرك وقائمة قراءتك كملف JSON أو الصق نسخة سابقة لاستعادتها.</p>
+      <div class="backup-buttons">
+        <button type="button" id="dlBackupBtn" class="btn">⬇ تنزيل ملف JSON</button>
+        <label class="btn file-btn">
+          ⬆ استيراد من ملف
+          <input type="file" id="upBackupInput" accept="application/json,.json" hidden>
+        </label>
+        <button type="button" id="exBtn" class="btn">عرض النص</button>
+        <button type="button" id="imBtn" class="btn">استيراد النص</button>
+        <button type="button" id="rsBtn" class="btn btn-danger">إعادة ضبط</button>
+      </div>
+      <textarea id="bk" rows="4" dir="ltr" placeholder="JSON..."></textarea>
+    </section>
+  </div>
+</dialog>
+
+<div id="toast" class="toast hidden" role="status" aria-live="polite">
+  <span id="toastMsg"></span>
+  <button type="button" id="toastAction" class="toast-action hidden"></button>
 </div>
-<div id="res"></div>
-<h2>قائمتي</h2>
-<div class="tabs" id="ltabs"></div>
-<div id="list" style="margin-top:8px"></div>
-<h2 id="hh" style="display:none">آخر عمليات البحث</h2>
-<div class="chips" id="hist"></div>
-</main>
-<script>
-const G=s=>"https://www.google.com/search?q=site:"+s+"+{q}";
-const SRC=[
- {id:"uar",g:"بحث موحّد بضغطة واحدة",n:"المكتبات العربية معاً",u:"https://www.google.com/search?q={q}+(site:noor-book.com+OR+site:shamela.ws+OR+site:waqfeya.net+OR+site:ketabonline.com+OR+site:usul.ai+OR+site:hindawi.org+OR+site:archive.org)",d:"قوقل"},
- {id:"uen",g:"بحث موحّد بضغطة واحدة",n:"المكتبات العالمية المفتوحة معاً",u:"https://www.google.com/search?q={q}+(site:archive.org+OR+site:openlibrary.org+OR+site:gutenberg.org+OR+site:standardebooks.org)",d:"قوقل"},
- {id:"wqf",g:"عربية",n:"المكتبة الوقفية",u:G("waqfeya.net"),d:"عبر قوقل"},
- {id:"tth",g:"قنواتي على تيليجرام",n:"تراث الحنابلة",u:"https://t.me/s/torathelhanabila?q={q}",d:"داخل القناة"},
- {id:"alm",g:"قنواتي على تيليجرام",n:"قالوا عن الكتب (Al_eilm)",u:"https://t.me/s/Al_eilm?q={q}",d:"داخل القناة"},
- {id:"noor",g:"عربية",n:"مكتبة نور",u:G("noor-book.com"),d:"عبر قوقل"},
- {id:"tg",g:"عربية",n:"قنوات الكتب على تيليجرام",u:G("t.me"),d:"عبر قوقل"},
- {id:"hin",g:"عربية",n:"هنداوي",u:G("hindawi.org"),d:"عبر قوقل"},
- {id:"sha",g:"عربية",n:"المكتبة الشاملة",u:G("shamela.ws"),d:"عبر قوقل"},
- {id:"msh",g:"عربية",n:"موقع الشيخ مشهور بن حسن آل سلمان",u:G("meshhoor.com"),d:"عبر قوقل"},
- {id:"tas",g:"عربية",n:"دار التأصيل (مركز البحوث وتقنية المعلومات)",u:G("taaseel.com"),d:"عبر قوقل"},
- {id:"usl",g:"عربية",n:"أصول usul.ai",u:G("usul.ai"),d:"عبر قوقل"},
- {id:"kto",g:"عربية",n:"كتاب أونلاين",u:G("ketabonline.com"),d:"عبر قوقل"},
- {id:"nef",g:"عربية",n:"نيل وفرات",u:G("neelwafurat.com"),d:"عبر قوقل"},
- {id:"wsa",g:"عربية",n:"ويكي مصدر",u:"https://ar.wikisource.org/w/index.php?search={q}",d:"مباشر"},
- {id:"ol",g:"عالمية",n:"Open Library",u:"https://openlibrary.org/search?q={q}",d:"مباشر"},
- {id:"ia",g:"عالمية",n:"Internet Archive",u:"https://archive.org/search?query={q}",d:"مباشر"},
- {id:"gb",g:"عالمية",n:"Google Books",u:"https://www.google.com/search?tbm=bks&q={q}",d:"مباشر"},
- {id:"wc",g:"عالمية",n:"WorldCat",u:"https://search.worldcat.org/search?q={q}",d:"مباشر"},
- {id:"gut",g:"عالمية",n:"Project Gutenberg",u:"https://www.gutenberg.org/ebooks/search/?query={q}",d:"مباشر"},
- {id:"gr",g:"عالمية",n:"Goodreads",u:"https://www.goodreads.com/search?q={q}",d:"مباشر"},
- {id:"k1",g:"قائمة ٤٠ موقعاً (خضر غليون)",n:"Planet eBook",u:G("planetebook.com"),d:"عبر قوقل"},
- {id:"k2",g:"قائمة ٤٠ موقعاً (خضر غليون)",n:"Free-eBooks.net",u:G("free-ebooks.net"),d:"عبر قوقل"},
- {id:"k3",g:"قائمة ٤٠ موقعاً (خضر غليون)",n:"ManyBooks",u:"https://manybooks.net/search-book?search={q}",d:"مباشر"},
- {id:"k4",g:"قائمة ٤٠ موقعاً (خضر غليون)",n:"LibriVox (كتب صوتية)",u:"https://librivox.org/search?q={q}&search_form=advanced",d:"مباشر"},
- {id:"k6",g:"قائمة ٤٠ موقعاً (خضر غليون)",n:"BookBub",u:G("bookbub.com"),d:"عبر قوقل"},
- {id:"k8",g:"قائمة ٤٠ موقعاً (خضر غليون)",n:"BookBoon",u:G("bookboon.com"),d:"عبر قوقل"},
- {id:"k9",g:"قائمة ٤٠ موقعاً (خضر غليون)",n:"Feedbooks",u:G("feedbooks.com"),d:"عبر قوقل"},
- {id:"k10",g:"قائمة ٤٠ موقعاً (خضر غليون)",n:"Smashwords",u:"https://www.smashwords.com/books/search?query={q}",d:"مباشر"},
- {id:"k13",g:"قائمة ٤٠ موقعاً (خضر غليون)",n:"PDFBooksWorld",u:G("pdfbooksworld.com"),d:"عبر قوقل"},
- {id:"k14",g:"قائمة ٤٠ موقعاً (خضر غليون)",n:"FreeTechBooks",u:G("freetechbooks.com"),d:"عبر قوقل"},
- {id:"k15",g:"قائمة ٤٠ موقعاً (خضر غليون)",n:"Bookyards",u:G("bookyards.com"),d:"عبر قوقل"},
- {id:"k16",g:"قائمة ٤٠ موقعاً (خضر غليون)",n:"GetFreeBooks",u:G("getfreebooks.com"),d:"عبر قوقل"},
- {id:"k17",g:"قائمة ٤٠ موقعاً (خضر غليون)",n:"eBookLobby",u:G("ebooklobby.com"),d:"عبر قوقل"},
- {id:"k18",g:"قائمة ٤٠ موقعاً (خضر غليون)",n:"FreeComputerBooks",u:G("freecomputerbooks.com"),d:"عبر قوقل"},
- {id:"k19",g:"قائمة ٤٠ موقعاً (خضر غليون)",n:"OpenCulture",u:G("openculture.com"),d:"عبر قوقل"},
- {id:"k22",g:"قائمة ٤٠ موقعاً (خضر غليون)",n:"Obooko",u:G("obooko.com"),d:"عبر قوقل"},
- {id:"k23",g:"قائمة ٤٠ موقعاً (خضر غليون)",n:"O'Reilly Open Books",u:G("oreilly.com/openbook"),d:"عبر قوقل"},
- {id:"k34",g:"قائمة ٤٠ موقعاً (خضر غليون)",n:"Elejandria (إسبانية)",u:G("elejandria.com"),d:"عبر قوقل"},
- {id:"k36",g:"قائمة ٤٠ موقعاً (خضر غليون)",n:"Wonderful Books",u:G("wonderfulbooks.com"),d:"عبر قوقل"},
- {id:"k40",g:"قائمة ٤٠ موقعاً (خضر غليون)",n:"Standard Ebooks",u:"https://standardebooks.org/ebooks?query={q}",d:"مباشر"},
- {id:"pdf",g:"بحث عام",n:"ملفات PDF",u:"https://www.google.com/search?q={q}+filetype:pdf",d:"قوقل"},
- {id:"web",g:"بحث عام",n:"الشبكة كلها",u:"https://www.google.com/search?q={q}+كتاب",d:"قوقل"}
-];
-const MODES=[["all","عام"],["exact","عبارة دقيقة"],["isbn","ISBN"]];
-const K="booksearch.v1";
-const DEF=()=>({fav:{},off:{},custom:[],hist:[],mode:"all",list:[],lt:"want",tag:{},tgc:[]});
-const isO=o=>o&&typeof o==="object"&&!Array.isArray(o);
-function clean(r){
-  const d=DEF();if(!isO(r))return d;
-  if(isO(r.fav))Object.keys(r.fav).forEach(k=>{if(r.fav[k]===true)d.fav[k]=true});
-  if(isO(r.off))Object.keys(r.off).forEach(k=>{if(r.off[k]===true)d.off[k]=true});
-  if(isO(r.tag))Object.keys(r.tag).forEach(k=>{const v=r.tag[k];if(Number.isInteger(v)&&v>=0&&v<4)d.tag[k]=v});
-  if(Array.isArray(r.custom))d.custom=r.custom.filter(c=>c&&typeof c.n==="string"&&typeof c.u==="string"&&/^https?:\/\/.+\{q\}/.test(c.u));
-  if(Array.isArray(r.tgc))d.tgc=r.tgc.filter(c=>c&&typeof c.n==="string"&&typeof c.u==="string"&&/^[A-Za-z][A-Za-z0-9_]{3,}$/.test(c.u));
-  if(Array.isArray(r.hist))d.hist=r.hist.filter(x=>typeof x==="string").slice(0,12);
-  if(Array.isArray(r.list))d.list=r.list.filter(x=>x&&typeof x.t==="string").map(x=>({t:x.t,s:x.s==="read"?"read":"want",n:typeof x.n==="string"?x.n:"",u:typeof x.u==="string"?x.u:""}));
-  if(["all","exact","isbn"].includes(r.mode))d.mode=r.mode;
-  if(r.lt==="read")d.lt="read";
-  return d;
-}
-let S=DEF();
-try{S=clean(JSON.parse(localStorage.getItem(K)||"null"))}catch(e){}
-try{if(!localStorage.getItem("booksearch.seed1")){const U="https://www.facebook.com/share/p/1FNf3kpi6u/";if(!S.list.some(x=>x.u===U))S.list.push({t:"درة عمر بن الخطاب - مشهور بن حسن آل سلمان",s:"want",n:"رابط منشور على فيسبوك",u:U});localStorage.setItem("booksearch.seed1","1");localStorage.setItem(K,JSON.stringify(S))}}catch(e){}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
-const $=id=>document.getElementById(id);
-const norm=s=>s.replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/\s+/g," ").trim();
-const all=()=>S.tgc.map((c,i)=>({id:"t"+i,g:"قنواتي على تيليجرام",n:c.n,u:"https://t.me/s/"+c.u+"?q={q}",d:"داخل القناة",tc:1})).concat(SRC,S.custom.map((c,i)=>({id:"c"+i,g:"مصادري",n:c.n,u:c.u,d:"خاص",c:1})));
-const TAGS=["غير معروف","مجاني","يحتاج حساباً","مدفوع"];
-const DT={tth:1,alm:1,k3:1,k4:1,k9:1,k40:1,hin:1,sha:1,nef:3,wsa:1,ol:2,ia:2,wc:1,gut:1,gr:1};
-const tagOf=id=>S.tag[id]!==undefined?S.tag[id]:(DT[id]||0);
-let cur="",seen={},aiVars=[];
-const W=s=>s.replace(/[\u0660-\u0669\u06F0-\u06F9]/g,c=>{const k=c.charCodeAt(0);return k>=0x6F0?k-0x6F0:k-0x660});
-function isbnOk(d){
-  if(/^\d{13}$/.test(d))return d.split("").reduce((s,c,i)=>s+(+c)*(i%2?3:1),0)%10===0;
-  if(/^\d{9}[\dX]$/.test(d)){let s=0;for(let i=0;i<10;i++){s+=(d[i]==="X"?10:+d[i])*(10-i)}return s%11===0}
-  return false;
-}
-function mk(t,c,f){const e=document.createElement(t);if(c)e.className=c;return e}
-function finalQ(q){
-  const digits=W(q).replace(/[-\s]/g,"");
-  if(/^\d{9}[\dXx]$|^\d{13}$/.test(digits)) return digits.toUpperCase();
-  const base=S.mode==="exact"?'"'+q.replace(/"/g,"")+'"':q;
-  const v=id=>$(id).value.trim();
-  return [base,v("au"),v("ed")&&"تحقيق "+v("ed"),v("pb")].filter(Boolean).join(" ");
-}
-let flt="";
-const FL=[["","الكل",()=>true],["u","الموحّد",s=>s.g.startsWith("بحث موحّد")],["c","قنواتي",s=>s.g==="قنواتي على تيليجرام"],["a","عربية",s=>s.g==="عربية"],["w","عالمية",s=>s.g==="عالمية"],["f","الموسومة مجاني",s=>tagOf(s.id)===1]];
-function drawFlt(){const m=$("flt");m.textContent="";FL.forEach(([k,l])=>{const b=mk("button","chip"+(flt===k?" on":""));b.textContent=l;b.onclick=()=>{flt=k;drawFlt();draw()};m.appendChild(b)})}
-function drawModes(){const m=$("modes");m.textContent="";MODES.forEach(([k,l])=>{const b=mk("button","chip"+(S.mode===k?" on":""));b.textContent=l;b.onclick=()=>{S.mode=k;seen={};save();drawModes();draw()};m.appendChild(b)})}
-function draw(){
-  const box=$("res");box.textContent="";
-  const q=cur?finalQ(cur):"";
-  let last="";
-  all().filter(s=>!S.off[s.id]&&FL.find(f=>f[0]===flt)[2](s)).map(s=>S.fav[s.id]?Object.assign({},s,{g:"⭐ المفضلة"}):s).sort((a,b)=>(S.fav[b.id]?1:0)-(S.fav[a.id]?1:0)).forEach(s=>{
-    if(s.g!==last){last=s.g;const h=mk("h2");h.textContent=s.g;box.appendChild(h)}
-    const w=mk("div","src"+(q?"":" off")+(seen[s.id]?" seen":""));w.dataset.id=s.id;
-    const a=mk("a");
-    a.target="_blank";a.rel="noopener noreferrer";
-    a.href=q?s.u.replace("{q}",encodeURIComponent(s.u.includes("//t.me/s/")?cur:q)):"#";
-    if(!q){a.setAttribute("aria-disabled","true");a.tabIndex=-1}
-    const n=mk("span");n.textContent=s.n;
-    const d=mk("small");d.textContent=s.d+(seen[s.id]?" ✓":" ↗");
-    a.append(n,d);a.onclick=()=>{if(!q)return;seen[s.id]=1;w.classList.add("seen");d.textContent=s.d+" ✓"};
-    const tg=tagOf(s.id),b=mk("button","tag t"+tg);b.textContent=TAGS[tg];
-    b.onclick=()=>{S.tag[s.id]=(tg+1)%4;save();draw()};
-    const st=mk("button","star"+(S.fav[s.id]?" on":""));st.textContent=S.fav[s.id]?"★":"☆";st.title=S.fav[s.id]?"إزالة من المفضلة":"تثبيت في المفضلة";st.setAttribute("aria-label",st.title+": "+s.n);
-    st.onclick=()=>{if(S.fav[s.id])delete S.fav[s.id];else S.fav[s.id]=true;save();draw()};
-    w.append(a,b,st);box.appendChild(w);
-  });
-  const v=$("vars");v.textContent="";
-  if(cur){const n=norm(cur),dn=n.replace(/(^|\s)(تحميل|كتاب|pdf|download|free|مجانا|مجاناً)(?=\s|$)/gi,"$1").replace(/\s+/g," ").trim();[n!==cur?n:null,dn,n.replace(/ة(?=\s|$)/g,"ه"),n.replace(/ى/g,"ي")].filter((x,i,a)=>x&&x!==cur&&a.indexOf(x)===i).forEach(x=>{const c=mk("button","chip");c.textContent=x;c.onclick=()=>{$("q").value=x;run()};v.appendChild(c)})}
-  aiVars.forEach(x=>{const c=mk("button","chip");c.textContent="✨ "+x;c.onclick=()=>{$("q").value=x;run()};v.appendChild(c)});
-  const dg=W(cur).replace(/[-\s]/g,"").toUpperCase(),isb=/^\d{9}[\dX]$|^\d{13}$/.test(dg);
-  $("info").textContent=!cur?"":isb?(isbnOk(dg)?"ISBN صحيح ✓":"⚠ رقم ISBN غير صحيح (فشل فحص الرقم الأخير)، تأكد من الأرقام"):(S.mode==="isbn")?"هذا ليس ISBN صالحاً (10 أو 13 خانة)، سيُبحث به كنص عادي":(q!==cur?"سيُبحث بالصيغة: "+q:"");
-  const h=$("hist");h.textContent="";$("hh").style.display=S.hist.length?"block":"none";
-  S.hist.forEach(x=>{const c=mk("button","chip");c.textContent=x;c.onclick=()=>{$("q").value=x;run()};h.appendChild(c)});
-  if(S.hist.length){const z=mk("button","chip");z.textContent="✕ مسح السجل";z.onclick=()=>{S.hist=[];save();draw()};h.appendChild(z)}
-}
-function run(){
-  const q=$("q").value.trim();cur=q;seen={};aiVars=[];
-  if(q){S.hist=[q].concat(S.hist.filter(x=>x!==q)).slice(0,12);save()}
-  draw();
-}
-function drawSet(){
-  const t=$("tg");t.textContent="";
-  all().forEach(s=>{
-    const l=mk("label");const c=mk("input");c.type="checkbox";c.checked=!S.off[s.id];
-    c.onchange=()=>{S.off[s.id]=!c.checked;save();draw()};
-    l.append(c," "+s.n);
-    if(s.c||s.tc){const x=mk("button");x.textContent="حذف";x.style.cssText="padding:2px 8px;margin-inline-start:8px;font-size:13px";
-      x.onclick=()=>{const p=s.id[0],i=+s.id.slice(1),re=new RegExp("^"+p+"(\\d+)$");(s.tc?S.tgc:S.custom).splice(i,1);[S.off,S.tag,S.fav].forEach(o=>{const n={};Object.keys(o).forEach(k=>{const m=k.match(re);if(!m){n[k]=o[k];return}const j=+m[1];if(j===i)return;n[j>i?p+(j-1):k]=o[k]});Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,n)});save();drawSet();draw()};l.appendChild(x)}
-    t.appendChild(l);
-  });
-}
-$("f").addEventListener("submit",run);
-$("gear").onclick=()=>{const s=$("set");s.style.display=s.style.display==="block"?"none":"block";drawSet()};
-$("all").onclick=()=>{
-  if(!cur){$("aimsg").textContent="اكتب عنوان الكتاب أولاً ثم اضغط بحث";return}
-  const ws=[...document.querySelectorAll(".src:not(.off)")],nx=ws.find(x=>!seen[x.dataset.id]);
-  if(!nx){$("aimsg").textContent="فتحت كل المصادر لهذا البحث ✓";return}
-  const nm=nx.querySelector("span").textContent,left=ws.filter(x=>!seen[x.dataset.id]).length-1;
-  nx.querySelector("a").click();
-  $("aimsg").textContent="فُتح: "+nm+" — المتبقي "+left+" (ارجع للصفحة واضغط التالي)";
-};
-$("chn").onclick=()=>{
-  if(!cur){$("aimsg").textContent="اكتب عنوان الكتاب أولاً ثم اضغط بحث";return}
-  if(flt!==""&&flt!=="c"){flt="c";drawFlt();draw()}
-  const ws=[...document.querySelectorAll(".src:not(.off)")].filter(x=>/^t\d+$|^tth$|^alm$/.test(x.dataset.id));
-  if(!ws.length){$("aimsg").textContent="لا توجد قنوات مفعّلة. أضف قناة من ⚙️";return}
-  const nx=ws.find(x=>!seen[x.dataset.id]);
-  if(!nx){$("aimsg").textContent="فتحت كل القنوات لهذا البحث ✓";return}
-  const nm=nx.querySelector("span").textContent,left=ws.filter(x=>!seen[x.dataset.id]).length-1;
-  nx.querySelector("a").click();
-  $("aimsg").textContent="فُتحت القناة: "+nm+" — المتبقي "+left+" (ارجع للصفحة واضغط مرة أخرى)";
-};
-$("ca").onclick=()=>{
-  const n=$("cn").value.trim(),u=$("cu").value.trim();
-  if(!n||!/^https:\/\/.+\{q\}/.test(u)){$("aimsg").textContent="تأكد من الاسم، ومن أن الرابط يبدأ بـ https ويحتوي {q}";return}
-  S.custom.push({n,u});save();$("cn").value="";$("cu").value="";drawSet();draw();$("aimsg").textContent="";
-};
-$("ta").onclick=()=>{
-  const n=$("tn").value.trim(),raw=$("tu").value.trim();
-  if(/\+|joinchat/i.test(raw)){$("aimsg").textContent="روابط الدعوة الخاصة لا يمكن البحث داخلها. أحتاج معرّف القناة العام.";return}
-  const m=raw.replace(/[?#].*$/,"").match(/(?:t\.me\/(?:s\/)?|^@)?([A-Za-z][A-Za-z0-9_]{3,})\/?$/);
-  if(!n||!m){$("aimsg").textContent="اكتب اسماً للقناة، ومعرّفها مثل @name أو رابطها t.me/name";return}
-  if(S.tgc.some(c=>c.u.toLowerCase()===m[1].toLowerCase())){$("aimsg").textContent="القناة مضافة سابقاً";return}
-  S.tgc.push({n,u:m[1]});save();$("tn").value="";$("tu").value="";drawSet();draw();$("aimsg").textContent="أُضيفت القناة";
-};
-$("ex").onclick=()=>{$("bk").value=JSON.stringify(S)};
-$("im").onclick=()=>{try{const r=JSON.parse($("bk").value);if(!isO(r))throw 0;
-  S=clean(r);save();drawModes();drawSet();draw();drawList();$("aimsg").textContent="تم الاستيراد"}catch(e){$("aimsg").textContent="النص غير صالح"}};
-let rsT=0;$("rs").onclick=()=>{const b=$("rs");if(!rsT){b.textContent="اضغط للتأكيد";rsT=setTimeout(()=>{rsT=0;b.textContent="إعادة ضبط"},4000);return}clearTimeout(rsT);rsT=0;b.textContent="إعادة ضبط";S=DEF();save();drawModes();drawSet();draw();drawList()};
-(async()=>{
-  try{
-    if(!(window.claude&&claude.use))return;
-    const sm=await claude.use("sample");
-    if(!sm)return;
-    const b=$("ai");b.style.display="inline-block";
-    b.onclick=async()=>{
-      const q=$("q").value.trim();if(!q){$("aimsg").textContent="اكتب شيئاً أولاً";return}
-      $("aimsg").textContent="جارٍ التحليل...";
-      try{
-        const r=await sm.json("المستخدم يبحث عن كتاب بهذا النص: "+q+"\nصحّح الأخطاء الإملائية إن وجدت، واذكر العنوان الأرجح والمؤلف والعنوان بالإنجليزية إن وُجد. لا تخترع كتباً؛ إن لم تكن متأكداً اترك الحقل فارغاً. أجب بـ JSON فقط بهذا الشكل: {\"title\":\"\",\"author\":\"\",\"english\":\"\",\"note\":\"\"}");
-        if($("q").value.trim()!==q){$("aimsg").textContent="";return}
-        aiVars=[r.title&&(r.title+(r.author?" "+r.author:"")),r.title,r.english,r.author].filter((x,i,a)=>x&&a.indexOf(x)===i);
-        draw();
-        $("aimsg").textContent=r.note||"اختر اقتراحاً لتبحث به (تحقق منه قبل الاعتماد عليه)";
-      }catch(e){$("aimsg").textContent="تعذر الاقتراح الآن"}
-    };
-  }catch(e){}
-})();
-function drawList(){
-  const tb=$("ltabs");tb.textContent="";
-  [["want","أريد قراءته"],["read","قرأته"]].forEach(([k,l])=>{
-    const n=S.list.filter(x=>(x.s||"want")===k).length;
-    const b=mk("button","chip"+(S.lt===k?" on":""));b.textContent=l+" ("+n+")";
-    b.onclick=()=>{S.lt=k;save();drawList()};tb.appendChild(b)});
-  const box=$("list");box.textContent="";
-  const items=S.list.map((x,i)=>[x,i]).filter(([x])=>(x.s||"want")===S.lt);
-  if(!items.length){const p=mk("div","hint");p.textContent="القائمة فارغة. ابحث عن كتاب ثم اضغط «＋ للقائمة».";box.appendChild(p);return}
-  items.forEach(([x,i])=>{
-    const c=mk("div","li");
-    const t=mk("b");t.textContent=x.t;c.appendChild(t);
-    const nt=mk("input");nt.type="text";nt.placeholder="ملاحظة";nt.value=x.n||"";nt.onchange=()=>{x.n=nt.value;save()};
-    const ln=mk("input");ln.type="text";ln.placeholder="رابط الكتاب (اختياري)";ln.dir="ltr";ln.value=x.u||"";ln.onchange=()=>{x.u=ln.value.trim();save();drawList()};
-    c.append(nt,ln);
-    const r=mk("div","row");
-    const B=(txt,f)=>{const b=mk("button");b.textContent=txt;b.onclick=f;r.appendChild(b)};
-    B("🔍",()=>{$("q").value=x.t;run();window.scrollTo(0,0)});
-    if(/^https?:\/\//.test(x.u||"")){const a=mk("a");a.href=x.u;a.target="_blank";a.rel="noopener noreferrer";a.textContent="فتح الرابط";a.style.cssText="padding:6px 10px;border:1px solid var(--bd);border-radius:12px;color:inherit;text-decoration:none;font-size:14px";r.appendChild(a)}
-    B(S.lt==="want"?"✔ قرأته":"↩ للقائمة",()=>{x.s=S.lt==="want"?"read":"want";save();drawList()});
-    B("🗑",()=>{S.list.splice(i,1);save();drawList()});
-    c.appendChild(r);box.appendChild(c);
-  });
-}
-$("add").onclick=()=>{
-  const q=$("q").value.trim();if(!q){$("aimsg").textContent="اكتب اسم الكتاب أولاً";return}
-  if(S.list.some(x=>norm(x.t)===norm(q))){$("aimsg").textContent="موجود في القائمة";return}
-  S.list.unshift({t:q,s:"want"});S.lt="want";save();drawList();$("aimsg").textContent="أُضيف إلى «أريد قراءته»";
-};
-(()=>{
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR)return;
-  const m=$("mic");m.style.display="inline-block";
-  let rec=null,on=false,got=false;
-  m.onclick=()=>{
-    if(on&&rec){rec.stop();return}
-    $("aimsg").textContent="جارٍ تشغيل الميكروفون...";
-    try{
-      rec=new SR();rec.lang="ar-IQ";rec.interimResults=false;rec.maxAlternatives=1;
-      rec.onstart=()=>{on=true;got=false;m.textContent="⏹";$("aimsg").textContent="تكلّم الآن..."};
-      rec.onresult=e=>{got=true;$("aimsg").textContent="";$("q").value=e.results[0][0].transcript;run()};
-      rec.onerror=e=>{got=true;$("q").focus();$("aimsg").textContent=(e.error==="not-allowed"||e.error==="service-not-allowed")?"الميكروفون غير مسموح في هذه الصفحة. استعمل ميكروفون لوحة المفاتيح.":"تعذر التعرف على الصوت، حاول مرة أخرى"};
-      rec.onend=()=>{on=false;m.textContent="🎤";if(!got){$("q").focus();$("aimsg").textContent="لم يصل صوت. استعمل ميكروفون لوحة المفاتيح الموجود بالأسفل."}};
-      rec.start();setTimeout(()=>{if(!on&&!got){got=true;$("q").focus();$("aimsg").textContent="لم يبدأ الميكروفون في هذه الصفحة. استعمل ميكروفون لوحة المفاتيح."}},4000);
-    }catch(e){$("aimsg").textContent="البحث الصوتي غير متاح هنا. استعمل ميكروفون لوحة المفاتيح."}
-  };
-})();
-["au","ed","pb"].forEach(id=>$(id).addEventListener("input",()=>{seen={};draw()}));
-drawList();drawModes();drawFlt();draw();
-</script>
+
+<script src="./core.js"></script>
+<script src="./app.js"></script>
 </body>
 </html>

@@ -1,0 +1,19 @@
+{
+  "name": "باحث الكتب",
+  "short_name": "باحث الكتب",
+  "description": "روابط بحث موحّدة عبر المكتبات العربية والعالمية وقنوات تيليجرام مع قائمة قراءة محلية",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f3ec",
+  "theme_color": "#0f6b53",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
